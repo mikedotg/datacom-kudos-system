@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Kudos Feed</h1>
+    <p>See what your colleagues are celebrating!</p>
+    <a href="{{ url_for('give_kudos') }}" class="btn btn-primary">Give Kudos</a>
+</div>
+
+{% if kudos_list %}
+    <div class="kudos-feed">
+        {% for kudos in kudos_list %}
+        <div class="kudos-card">
+            <div class="kudos-header">
+                <span class="kudos-sender">{{ kudos.sender.name }}</span>
+                <span class="kudos-arrow">&rarr;</span>
+                <span class="kudos-recipient">{{ kudos.recipient.name }}</span>
+            </div>
+            <div class="kudos-message">{{ kudos.message }}</div>
+            <div class="kudos-timestamp">{{ kudos.created_at.strftime('%d %b %Y at %H:%M') }}</div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>No kudos yet! Be the first to recognise a colleague.</p>
+        <a href="{{ url_for('give_kudos') }}" class="btn btn-primary">Give Kudos</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Admin — Content Moderation</h1>
+    <p>Review and moderate all kudos messages.</p>
+</div>
+
+{% if kudos_list %}
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Message</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for kudos in kudos_list %}
+            <tr class="{{ 'row-hidden' if not kudos.is_visible }}">
+                <td>{{ kudos.id }}</td>
+                <td>{{ kudos.sender.name }}</td>
+                <td>{{ kudos.recipient.name }}</td>
+                <td class="message-cell">{{ kudos.message }}</td>
+                <td>{{ kudos.created_at.strftime('%d %b %Y %H:%M') }}</td>
+                <td>
+                    {% if kudos.is_visible %}
+                        <span class="badge badge-visible">Visible</span>
+                    {% else %}
+                        <span class="badge badge-hidden">Hidden</span>
+                    {% endif %}
+                </td>
+                <td class="actions-cell">
+                    <form method="POST" action="{{ url_for('toggle_visibility', kudos_id=kudos.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-small btn-secondary">
+                            {{ 'Unhide' if not kudos.is_visible else 'Hide' }}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('delete_kudos', kudos_id=kudos.id) }}" style="display:inline;"
+                          onsubmit="return confirm('Permanently delete this kudos? This cannot be undone.');">
+                        <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="empty-state">
+        <p>No kudos to moderate.</p>
+    </div>
+{% endif %}
+{% endblock %}
